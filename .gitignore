@@ -1,0 +1,22 @@
+# Local tools and secrets
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+local.properties
+*.keystore
+*.jks
+.env
+.env.*
+# Build products
+.gradle/
+build/
+*.apk
+*.aab
+*.idsig
+node_modules/
+__pycache__/
+.venv/
+# Local benchmark exports
+frameahead-*.json
+FrameAhead-*.json

@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.frameahead.demo'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.frameahead.demo'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = ['../../web']
+        }
+    }
+}
+
+// Fail clearly if the Android subfolder was copied without its sibling web project.
+tasks.register('checkGameAssets') {
+    doLast {
+        if (!file('../../web/index.html').isFile()) {
+            throw new GradleException('Missing web/index.html. Keep web/ and android/ side by side.')
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'checkGameAssets' }
