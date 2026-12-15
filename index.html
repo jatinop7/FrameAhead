@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <title>FrameAhead • Gate Rush performance lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="stream.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-screen="home">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 46 32"><path fill="#38f4dc" d="M0 2h13l10 14-10 14H0l10-14zm19 0h13l10 14-10 14H19l10-14z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3v18l16-9z"/></symbol>
+    <symbol id="graph" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" d="M3 20h19M5 17v-6m7 6V3m7 14V7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="m8 4 8 8-8 8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 5l14 14M5 19 19 5"/></symbol>
+  </svg>
+  <main>
+    <canvas id="world" aria-label="Three-lane hover racing track"></canvas>
+    <div class="shade"></div>
+    <header>
+      <div class="brand"><svg><use href="#mark"/></svg>FrameAhead</div>
+      <div id="topTools">
+        <button id="previous" hidden>Last results</button>
+        <button id="help"><b>?</b> Engine guide</button>
+      </div>
+      <div id="runTools" hidden>
+        <span id="policyName"></span>
+        <button id="pause" aria-label="Pause"><span class="pauseIcon"></span></button>
+      </div>
+    </header>
+
+    <section id="home">
+      <div class="intro">
+        <div class="kicker"><i></i> PERFORMANCE LAB <span>/</span> 01</div>
+        <h1>GATE<br><em>RUSH</em></h1>
+        <p class="lead">Six gates. Three districts. Steer through the gold rings while the engine learns your moves.</p>
+        <div class="modeTitle">Loading strategy</div>
+        <div class="modes" role="group" aria-label="Choose loading strategy">
+          <button data-mode="ml" aria-pressed="true">FrameAhead</button>
+          <button data-mode="heading" aria-pressed="false">Heading</button>
+          <button data-mode="demand" aria-pressed="false">On demand</button>
+        </div>
+        <div class="actions">
+          <button id="playRun" class="primary"><svg><use href="#play"/></svg>Start run</button>
+          <button id="benchmark"><svg><use href="#graph"/></svg>Benchmark</button>
+        </div>
+      </div>
+      <div class="districtSelector">
+        <button id="back" aria-label="Previous starting district"><svg class="flip"><use href="#arrow"/></svg></button>
+        <div><span class="meta">Start district</span><b id="district">Azure City</b></div>
+        <button id="next" aria-label="Next starting district"><svg><use href="#arrow"/></svg></button>
+      </div>
+      <footer><span><i></i><b id="ready">Local engine</b></span><span id="experience">0 learned gates</span><span id="platform">Browser</span></footer>
+    </section>
+
+    <section id="drive" hidden>
+      <div id="loading" class="glass" hidden>Preparing district…</div>
+      <div class="timer"><div class="track"><div id="progress"></div></div>
+        <div class="timerRow"><span id="gateNo"></span><span id="challenge"></span><span id="eta"></span></div>
+      </div>
+      <div class="metrics glass">
+        <div><span>FPS</span><b id="fps">—</b></div>
+        <div><span>Frame risk</span><b id="risk">—</b></div>
+        <div><span>Detail</span><b id="quality">—</b></div>
+        <div><span>Thermal</span><b id="heat">—</b></div>
+        <div><span>Next load</span><b id="guess">—</b></div>
+      </div>
+      <div id="toast" role="status"></div>
+      <div id="controls">
+        <div id="instruct">Tap a lane or use the arrow keys</div>
+        <div id="lanes">
+          <button data-lane="0"><small>01</small>Azure City</button>
+          <button data-lane="1"><small>02</small>Sol Canyon</button>
+          <button data-lane="2"><small>03</small>Violet Ridge</button>
+        </div>
+      </div>
+    </section>
+    <dialog id="panel">
+      <div id="dialogBody"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <noscript>Enable JavaScript to run the local demo.</noscript>
+  </main>
+</body>
+</html>
