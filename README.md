@@ -6,9 +6,11 @@ A hover racer is one second from a fork. There are three destinations and room f
 
 ![Gate Rush running in a browser, showing the three loading strategies and the Azure City track](docs/gate-rush.png)
 
-[Run the demo](#run-the-demo) · [Compare loading strategies](#compare-loading-strategies) · [Integrate the engine](docs/engine.md) · [Benchmark protocol](docs/benchmark.md) · [Tests](#tests)
+**[Play Gate Rush on GitHub Pages](https://jatinop7.github.io/FrameAhead/)** · [Compare loading strategies](#compare-loading-strategies) · [Integrate the engine](docs/engine.md) · [Benchmark protocol](docs/benchmark.md) · [Tests](#tests)
 
 ## Run the demo
+
+**Online** — [Open the playable demo](https://jatinop7.github.io/FrameAhead/) and choose **Start run** or **Benchmark**. The browser keeps its own learning history on this device.
 
 **Desktop** — Open [`web/index.html`](web/index.html) from a local checkout in a WebGL-enabled browser. The game needs no package install or server. To use a local web server instead, run `python -m http.server 8080 --bind 127.0.0.1 --directory web` from the project root and visit [localhost:8080](http://localhost:8080).
 
@@ -104,6 +106,10 @@ python tests/browser_smoke.py
 ```
 
 [GitHub Actions](.github/workflows/checks.yml) runs these checks and builds a debug APK on pushes and pull requests.
+
+## Update the hosted demo
+
+GitHub Pages serves the root of the `gh-pages` branch. After committing changes to `web/` on `main`, run `git subtree push --prefix=web origin gh-pages` from the repository root to publish them. The Android sources and test files stay on `main`.
 
 ## Project map
 
