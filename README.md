@@ -6,7 +6,7 @@ A hover racer is one second from a fork. There are three destinations and room f
 
 ![Gate Rush running in a browser, showing the three loading strategies and the Azure City track](docs/gate-rush.png)
 
-**[Play Gate Rush on GitHub Pages](https://jatinop7.github.io/FrameAhead/)** · [Compare loading strategies](#compare-loading-strategies) · [Integrate the engine](docs/engine.md) · [Benchmark protocol](docs/benchmark.md) · [Tests](#tests)
+**[Play Gate Rush on GitHub Pages](https://jatinop7.github.io/FrameAhead/)** · [Project overview](docs/project-overview.md) · [Compare loading strategies](#compare-loading-strategies) · [Integrate the engine](docs/engine.md) · [Benchmark protocol](docs/benchmark.md) · [Tests](#tests)
 
 ## Run the demo
 
