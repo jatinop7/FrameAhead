@@ -185,3 +185,5 @@ footer a{gap:9px}
 .model-detail dd{max-width:850px}
 .engine-outro{padding-block:40px 65px;max-width:1000px}
 @media(max-width:680px){.engine-intro{padding-block:50px 35px}.engine-intro p{font-size:16px}.component-content{padding-block:40px}.component-tagline{font-size:20px}.model-detail{padding-left:17px}.model-detail h4{font-size:18px}}
+
+.gaming-example{margin-top:28px;padding:24px;background:#42f4ce08;border:1px solid #42f4ce30;border-radius:12px}.gaming-example h4{margin:0 0 12px;font-size:21px;color:var(--mint)}.gaming-example .example-scope{margin-top:14px;font-size:14px;color:var(--soft)}
