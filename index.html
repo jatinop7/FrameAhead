@@ -16,7 +16,6 @@
   <link rel="preload" as="image" href="assets/horizon.webp">
   <link rel="preload" as="font" type="font/woff2" href="assets/exo-2.woff2" crossorigin>
   <link rel="stylesheet" href="project.css">
-  <script src="play/engine.js" defer></script>
   <script src="project.js" defer></script>
 </head>
 <body>
@@ -55,39 +54,61 @@
         <div class="meta"><span>Android 10+</span><b></b>v1.4 preview<b></b>No root required</div>
       </div>
     </section>
-    <section id="engine" aria-label="Explore the engine">
-      <div class="modules">
-        <div class="wrap module-list" role="tablist" aria-label="Components">
-          <button role="tab" id="launch" aria-controls="experiment" aria-selected="true">
-            <svg><use href="#rocket"/></svg><span>LaunchIQ<small>Launch prediction</small></span>
-          </button>
-          <button role="tab" id="load" aria-controls="experiment" aria-selected="false" tabindex="-1">
-            <svg><use href="#layers"/></svg><span>HyperLoad<small>Asset preloading</small></span>
-          </button>
-          <button role="tab" id="timing" aria-controls="experiment" aria-selected="false" tabindex="-1">
-            <svg><use href="#pulse"/></svg><span>ZeroStutter<small>Frame pacing</small></span>
-          </button>
-          <button role="tab" id="heat" aria-controls="experiment" aria-selected="false" tabindex="-1">
-            <svg><use href="#temp"/></svg><span>ThermalMind<small>Heat management</small></span>
-          </button>
-        </div>
+    <section id="engine" aria-labelledby="engine-title">
+      <div class="wrap engine-intro">
+        <div class="eyebrow"><i></i>Four core components</div>
+        <h2 id="engine-title">The intelligence inside FrameAhead</h2>
+        <p>Two lightweight machine learning models learn during play in the included game. Launch ranking and thermal controls complete the loop. Everything runs locally in the APK, with no model download, cloud inference or API key.</p>
       </div>
-      <div class="wrap pair" id="experiment" role="tabpanel" aria-labelledby="launch">
-        <div>
-          <div class="eyebrow"><i></i>Inside the engine <span id="number">01 / 04</span></div>
-          <h2 id="question">Which scene should load first?</h2>
-          <p id="answer">LaunchIQ learns from the districts you start in. Recent choices carry more weight. Gate Rush prepares one likely texture while you’re still in the menu.</p>
-          <a class="text-link" href="https://github.com/jatinop7/FrameAhead/blob/main/docs/engine.md">Read the engine guide <svg><use href="#arrow"/></svg></a>
+      <article class="core-component" id="launchiq" aria-labelledby="launchiq-title">
+        <div class="wrap component-content">
+          <div class="eyebrow"><svg aria-hidden="true"><use href="#rocket"/></svg> 01 / 04</div>
+          <h3 id="launchiq-title">LaunchIQ</h3>
+          <p class="component-tagline">A head start that learns from you.</p>
+          <p>The Android launcher ranks games from up to 32 launches. Recent choices count more, and launches in the same six-hour time block get extra weight. The included game uses decaying start counts to choose a district to prepare.</p>
+          <div class="model-detail">
+            <h4>Recency-weighted frequency ranking</h4>
+            <dl><dt>Inputs</dt><dd>Launch history and time of day</dd><dt>Decision</dt><dd>Rank the next likely game or starting scene</dd><dt>How it works</dt><dd>An adaptive statistical predictor. The launcher uses a 0.90 recency decay and a 2× time-block weight. The game uses a 0.95 decay for starting-district counts.</dd></dl>
+          </div>
         </div>
-        <div class="lab">
-          <div class="lab-top"><span>Try the model</span><button id="reset">↺ Reset</button></div>
-          <p id="instruction"></p>
-          <div id="controls"></div>
-          <div id="meters"></div>
-          <output id="out" aria-live="polite"></output>
-          <noscript>Enable JavaScript to test the engine or read the engine guide.</noscript>
+      </article>
+      <article class="core-component" id="hyperload" aria-labelledby="hyperload-title">
+        <div class="wrap component-content">
+          <div class="eyebrow"><svg aria-hidden="true"><use href="#layers"/></svg> 02 / 04</div>
+          <h3 id="hyperload-title">HyperLoad</h3>
+          <p class="component-tagline">Prepare the next moment.</p>
+          <p>A three-class softmax model predicts the next district in the included game. It combines a short motion forecast with corrections learned from the player’s completed turns, then prioritises a texture within the cache budget.</p>
+          <div class="model-detail">
+            <h4>Online multinomial logistic regression with a motion prior</h4>
+            <dl><dt>Inputs</dt><dd>Position, steering velocity and time to the next gate</dd><dt>Decision</dt><dd>Three destination probabilities for texture preparation</dd><dt>How it works</dt><dd>Seven features feed 21 learned weights. Each observed turn updates the weights using a normalised cross-entropy gradient with gentle decay. The APK launcher separately preloads its own icons and startup resources.</dd></dl>
+          </div>
         </div>
-      </div>
+      </article>
+      <article class="core-component" id="zerostutter" aria-labelledby="zerostutter-title">
+        <div class="wrap component-content">
+          <div class="eyebrow"><svg aria-hidden="true"><use href="#pulse"/></svg> 03 / 04</div>
+          <h3 id="zerostutter-title">ZeroStutter</h3>
+          <p class="component-tagline">Give every frame room to breathe.</p>
+          <p>Inside the included game, a sigmoid model estimates the risk of a slow next frame. It learns from each subsequent frame interval. Sustained pressure can defer optional loading or reduce scene detail.</p>
+          <div class="model-detail">
+            <h4>Online binary logistic regression for frame risk</h4>
+            <dl><dt>Inputs</dt><dd>Smoothed frame load, missed-frame rate, load trend and thermal status</dd><dt>Decision</dt><dd>Slow-frame risk, prefetch permission and scene detail</dd><dt>How it works</dt><dd>Five learned correction weights adjust a fixed timing estimate. Updates use the previous prediction and the next observed interval. The native launcher uses exponential moving averages and scheduling thresholds for its own window.</dd></dl>
+          </div>
+        </div>
+      </article>
+      <article class="core-component" id="thermalmind" aria-labelledby="thermalmind-title">
+        <div class="wrap component-content">
+          <div class="eyebrow"><svg aria-hidden="true"><use href="#temp"/></svg> 04 / 04</div>
+          <h3 id="thermalmind-title">ThermalMind</h3>
+          <p class="component-tagline">Know when to push. Know when to pause.</p>
+          <p>ThermalMind reads device thermal status and a 30-second forecast when Android and the device support it. Thermal pressure holds optional work while essential assets can still load on demand.</p>
+          <div class="model-detail">
+            <h4>Android thermal signals with a threshold-based controller</h4>
+            <dl><dt>Inputs</dt><dd>Android thermal status and supported thermal headroom forecasts</dd><dt>Decision</dt><dd>Pause optional preparation and constrain game detail</dd><dt>How it works</dt><dd>The forecast comes from Android. FrameAhead does not train a separate temperature model. Its native controller holds preparation at moderate thermal status or a forecast value of at least 0.85.</dd></dl>
+          </div>
+        </div>
+      </article>
+      <div class="wrap engine-outro"><p>The learned steering and frame models run inside the included game. Launching BGMI or Free Fire does not grant access to their private assets, frame timings or graphics controls.</p><a class="text-link" href="https://github.com/jatinop7/FrameAhead/blob/main/web/engine.js">Explore the model implementation <svg><use href="#arrow"/></svg></a></div>
     </section>
     <section id="benchmark" class="stripe">
       <div class="wrap pair">

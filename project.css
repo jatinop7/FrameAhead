@@ -171,3 +171,17 @@ footer a{gap:9px}
   small{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+.engine-intro{padding-block:85px 55px;max-width:1000px}
+.engine-intro p{max-width:850px;font-size:19px}
+.core-component{border-top:1px solid var(--line);background:linear-gradient(110deg,#0b1922,#050b11)}
+.component-content{padding-block:60px;max-width:1000px}
+.component-content h3{font:italic 800 clamp(38px,4.5vw,60px)/1.1 Exo,Arial,sans-serif;margin:20px 0 12px;letter-spacing:-.03em}
+.component-tagline{font-size:24px;color:var(--mint);margin-bottom:20px}
+.component-content>p{max-width:870px}
+.model-detail{border-left:3px solid var(--mint);padding:6px 0 6px 25px;margin-top:30px}
+.model-detail h4{font-size:20px;margin:0 0 16px;color:#fff}
+.model-detail dt{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mint);margin-top:16px}
+.model-detail dd{max-width:850px}
+.engine-outro{padding-block:40px 65px;max-width:1000px}
+@media(max-width:680px){.engine-intro{padding-block:50px 35px}.engine-intro p{font-size:16px}.component-content{padding-block:40px}.component-tagline{font-size:20px}.model-detail{padding-left:17px}.model-detail h4{font-size:18px}}
