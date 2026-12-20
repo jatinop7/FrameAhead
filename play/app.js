@@ -9,6 +9,7 @@
   const strategies = [...document.querySelectorAll('[data-mode]')];
   const buttons = [...document.querySelectorAll('[data-lane]')];
   const device = new Device(window.FrameAheadDevice);
+  const oldWebView = device.bridge && /Chrome\/[78]\d\./.test(navigator.userAgent);
   const savedKey = 'frameahead.model.v1';
   const getModel = () => {
     try { return new Engine(JSON.parse(localStorage.getItem(savedKey))); }
@@ -51,7 +52,8 @@
   }
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio || 1, 1.8, Math.sqrt(1900000 / (w*h || 1)));
+    const pixels = oldWebView ? 460800 : 1900000;
+    const scale = Math.min(devicePixelRatio || 1, 1.8, Math.sqrt(pixels / (w*h || 1)));
     canvas.width = Math.max(1, Math.round(w * scale));
     canvas.height = Math.max(1, Math.round(h * scale));
     lastMenuDraw = -Infinity;
@@ -59,7 +61,7 @@
   function updateHome() {
     $('district').textContent = districts[start];
     $('experience').textContent = model.samples + ' learned gates';
-    $('platform').textContent = !storage ? 'Session only' : device.bridge ? 'Android' : 'Browser';
+    $('platform').textContent = !storage ? 'Session only' : oldWebView ? 'Android · Lite' : device.bridge ? 'Android' : 'Browser';
     $('previous').hidden = !lastResults;
     strategies.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === strategy));
     lastMenuDraw = -Infinity;
@@ -141,7 +143,8 @@
       start, mode, cache, engine, started, guess, auto, duration, remaining:duration,
       launchReady:cache.ready(start), targets:auto ? route : newRoute(), gate:0, gates:[], score:0,
       distance:0, time:0, x:0, v:0, aim:1, district:start, frames:[], qualityFrames:[0,0,0],
-      loading:true, maxHeat:-1, maxForecast:-1, sample:null, prev:null, nextUpdate:0,
+      loading:true, maxHeat:-1, maxForecast:-1, thermalFrames:0, riskFrames:0,
+      sample:null, prev:null, nextUpdate:0,
       prediction:null, heatBlocked:false, prefetchAt:null, toastUntil:0, interrupted:false
     };
     menuCache = null;
@@ -233,19 +236,36 @@
     } catch (error) { if (r === run) fail(error); }
   }
   function finish(r) {
-    const result = {...report(r), interrupted:r.interrupted};
+    const result = {...report(r), interrupted:r.interrupted,
+      thermalFrames:r.thermalFrames, riskFrames:r.riskFrames};
     if (series) {
       series.results.push(result);
       if (series.results.length < 3) return launch(series.order[series.results.length]);
     } else persist();
     lastResults = {
       version:1, created:new Date().toISOString(), kind:series ? 'benchmark' : 'drive',
-      platform:device.bridge ? 'Android' : 'Browser',
+      platform:device.bridge ? 'Android' : 'Browser', renderer:oldWebView ? 'Canvas2D' : 'WebGL',
       viewport:[canvas.width,canvas.height], learnedGates:series ? series.snapshot.samples : model.samples,
       runs:series ? series.results : [result]
     };
     home();
     results();
+  }
+  function componentReport(run, replay) {
+    const start = replay ? 'Menu warm-up excluded from replay' :
+      run.launchGuess === null ? 'No menu warm-up' :
+      'Requested ' + districts[run.launchGuess] + ' · ' +
+        (run.launchWasReady ? 'starting texture ready' : 'starting texture needed work');
+    const smaller = run.qualityFrames[0] + run.qualityFrames[1];
+    const thermal = run.maxThermalStatus < 0 && run.maxForecast < 0 ? 'No thermal signal available' :
+      run.thermalFrames + ' frames at moderate or higher pressure, including forecasts';
+    return '<details id="componentReport"><summary>What the four components did</summary>' +
+      '<p><strong>LaunchIQ</strong> · ' + start + '</p>' +
+      '<p><strong>HyperLoad</strong> · ' + run.correctPredictions + '/' + run.predictions +
+      ' correct turns · ' + run.readyGates + '/6 textures ready at the gate</p>' +
+      '<p><strong>ZeroStutter</strong> · ' + run.riskFrames + ' frames at elevated risk · ' +
+      smaller + ' frames drawn below high detail across all causes</p>' +
+      '<p><strong>ThermalMind</strong> · ' + thermal + '</p></details>';
   }
   function results() {
     const rows = lastResults.runs, multiple = rows.length > 1, r = rows[0];
@@ -265,6 +285,7 @@
         ' ms</strong> · starting atlas ' + (r.launchWasReady ? 'ready' : 'built on request') + '</p>') +
       '<div class="row"><button class="primary" id="again">' + (multiple ? 'Repeat test' : 'Drive again') +
       '</button><button id="export">Export JSON</button><button id="exit">Home</button></div><small id="saveStatus" role="status"></small>' +
+      (ml ? componentReport(ml, multiple) : '') +
       '<small>Wait adds up the time spent waiting for textures at gates. Ready counts gates with the texture already in cache. P95 is the 95th percentile of animation frame intervals. Lower times are better.</small>' +
       '<small>Two slots · up to 4 MiB of atlas pixels. The JSON includes per-gate decisions and frame counts by quality.</small>',
       {dismiss:close, exit:close, again:multiple ? benchmark : () => launch(strategy), export:save}, close);
@@ -305,6 +326,8 @@
     if (dt > 0) r.frames.push(dt);
     const status = device.sample(t);
     r.control = r.engine.frame(dt, status);
+    if (dt > 0 && status >= 2) r.thermalFrames++;
+    if (dt > 0 && r.control.risk >= 0.40) r.riskFrames++;
     r.maxHeat = Math.max(device.status, r.maxHeat);
     r.maxForecast = Math.max(device.forecast, r.maxForecast);
     const delta = Math.min(0.1, dt / 1000);
@@ -385,7 +408,7 @@
   window.addEventListener('resize',size);
   canvas.addEventListener('webglcontextlost',pause);
   try {
-    renderer = new FlightRenderer(canvas);
+    renderer = oldWebView ? new LegacyRenderer(canvas) : new FlightRenderer(canvas);
     loader = textureLoader();
     home();
     animation = requestAnimationFrame(tick);

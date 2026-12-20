@@ -33,11 +33,9 @@
     let ticket = 0;
     function finish(task, pixels) {
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 512;
-        canvas.getContext('2d').putImageData(new ImageData(pixels, 1024, 512), 0, 0);
-        task.resolve(canvas);
+        // Pass pixels directly to WebGL. A second accelerated canvas can stall
+        // older WebViews when they copy its surface into a WebGL texture.
+        task.resolve(new ImageData(pixels, 1024, 512));
       } catch (error) { task.reject(error); }
     }
     function fallback(task) {

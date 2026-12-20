@@ -2,90 +2,146 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07111d">
-  <title>FrameAhead • Gate Rush performance lab</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="engine.js"></script>
-  <script defer src="stream.js"></script>
-  <script defer src="lab.js"></script>
-  <script defer src="renderer.js"></script>
-  <script defer src="app.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050b11">
+  <title>FrameAhead — Predictive performance for mobile gaming</title>
+  <meta name="description" content="Team Triverse’s on-device performance engine for Android gaming. Try Gate Rush, compare three loading strategies and explore our proposal for iQOO Ultra Game Mode.">
+  <link rel="canonical" href="https://frameahead.nuvorix.in/">
+  <meta property="og:title" content="FrameAhead · Stay one frame ahead">
+  <meta property="og:description" content="An Android launcher, a playable racing benchmark and a proposal for iQOO Ultra Game Mode. Built by Team Triverse.">
+  <meta property="og:image" content="https://frameahead.nuvorix.in/assets/horizon.webp">
+  <meta property="og:url" content="https://frameahead.nuvorix.in/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" as="image" href="assets/horizon.webp">
+  <link rel="preload" as="font" type="font/woff2" href="assets/exo-2.woff2" crossorigin>
+  <link rel="stylesheet" href="project.css">
+  <script src="play/engine.js" defer></script>
+  <script src="project.js" defer></script>
 </head>
-<body data-screen="home">
+<body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="mark" viewBox="0 0 46 32"><path fill="#38f4dc" d="M0 2h13l10 14-10 14H0l10-14zm19 0h13l10 14-10 14H19l10-14z"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3v18l16-9z"/></symbol>
-    <symbol id="graph" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" d="M3 20h19M5 17v-6m7 6V3m7 14V7"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="m8 4 8 8-8 8"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.76-.24.76-.53v-2.06c-3.06.67-3.71-1.3-3.71-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.57 1.19 3.2.91.1-.71.38-1.19.7-1.46-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.11-.27-.49-1.39.11-2.9 0 0 .93-.3 3.03 1.13a10.58 10.58 0 0 1 5.52 0c2.1-1.43 3.03-1.13 3.03-1.13.6 1.51.22 2.63.11 2.9a4.24 4.24 0 0 1 1.13 2.95c0 4.23-2.57 5.16-5.03 5.44.4.34.75 1.01.75 2.04v3.02c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+    <symbol id="rocket" viewBox="0 0 32 32"><path d="M9 18C14 7 22 3 29 3c0 7-4 15-15 20l-5-5Zm2-4H6l-4 5 7-1m9 3v5l-5 4 1-7m-6 0-5 6 6-2 2-3"/><circle cx="21" cy="11" r="3"/></symbol>
+    <symbol id="layers" viewBox="0 0 32 32"><path d="M2 10 16 3l14 7-14 7ZM2 16l14 7 14-7M2 22l14 7 14-7"/></symbol>
+    <symbol id="pulse" viewBox="0 0 32 32"><path d="M1 17h7l5-13 6 24 5-15 3 4h4"/></symbol>
+    <symbol id="temp" viewBox="0 0 32 32"><path d="M9 17V7a4 4 0 0 1 8 0v10a7 7 0 1 1-8 0ZM13 11v11M22 6h6m-6 5h4m-4 5h6"/><circle cx="13" cy="23" r="2"/></symbol>
   </svg>
+  <header>
+    <div class="wrap nav">
+      <a href="#overview" class="brand"><img src="assets/mark.svg" alt="">FrameAhead</a>
+      <nav id="links" aria-label="Project">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#engine">Engine</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#iqoo">iQOO vision</a>
+      </nav>
+      <a class="repo" href="https://github.com/jatinop7/FrameAhead"><svg><use href="#github"/></svg>GitHub<svg><use href="#arrow"/></svg></a>
+      <button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></svg></button>
+    </div>
+  </header>
   <main>
-    <canvas id="world" aria-label="Three-lane hover racing track"></canvas>
-    <div class="shade"></div>
-    <header>
-      <div class="brand"><svg><use href="#mark"/></svg>FrameAhead</div>
-      <div id="topTools">
-        <button id="previous" hidden>Last results</button>
-        <button id="help"><b>?</b> Engine guide</button>
-      </div>
-      <div id="runTools" hidden>
-        <span id="policyName"></span>
-        <button id="pause" aria-label="Pause"><span class="pauseIcon"></span></button>
-      </div>
-    </header>
-
-    <section id="home">
-      <div class="intro">
-        <div class="kicker"><i></i> PERFORMANCE LAB <span>/</span> 01</div>
-        <h1>GATE<br><em>RUSH</em></h1>
-        <p class="lead">Six gates. Three districts. Steer through the gold rings while the engine learns your moves.</p>
-        <div class="modeTitle">Loading strategy</div>
-        <div class="modes" role="group" aria-label="Choose loading strategy">
-          <button data-mode="ml" aria-pressed="true">FrameAhead</button>
-          <button data-mode="heading" aria-pressed="false">Heading</button>
-          <button data-mode="demand" aria-pressed="false">On demand</button>
-        </div>
+    <section id="overview" class="hero">
+      <div class="wrap">
+        <div class="eyebrow"><i></i>iQOO Builders Cup <span>/</span> Team Triverse</div>
+        <h1>Stay one<br>frame <em>ahead.</em></h1>
+        <p>FrameAhead predicts what to load next, then checks frame timing and heat. We designed this on-device engine for integration with <strong>iQOO Ultra Game Mode.</strong></p>
         <div class="actions">
-          <button id="playRun" class="primary"><svg><use href="#play"/></svg>Start run</button>
-          <button id="benchmark"><svg><use href="#graph"/></svg>Benchmark</button>
+          <a class="button primary" href="play/"><svg><use href="#playIcon"/></svg>Play Gate Rush</a>
+          <a class="button" href="downloads/FrameAhead-1.4.apk" download><svg><use href="#download"/></svg>Download APK</a>
         </div>
-      </div>
-      <div class="districtSelector">
-        <button id="back" aria-label="Previous starting district"><svg class="flip"><use href="#arrow"/></svg></button>
-        <div><span class="meta">Start district</span><b id="district">Azure City</b></div>
-        <button id="next" aria-label="Next starting district"><svg><use href="#arrow"/></svg></button>
-      </div>
-      <footer><span><i></i><b id="ready">Local engine</b></span><span id="experience">0 learned gates</span><span id="platform">Browser</span></footer>
-    </section>
-
-    <section id="drive" hidden>
-      <div id="loading" class="glass" hidden>Preparing district…</div>
-      <div class="timer"><div class="track"><div id="progress"></div></div>
-        <div class="timerRow"><span id="gateNo"></span><span id="challenge"></span><span id="eta"></span></div>
-      </div>
-      <div class="metrics glass">
-        <div><span>FPS</span><b id="fps">—</b></div>
-        <div><span>Frame risk</span><b id="risk">—</b></div>
-        <div><span>Detail</span><b id="quality">—</b></div>
-        <div><span>Thermal</span><b id="heat">—</b></div>
-        <div><span>Next load</span><b id="guess">—</b></div>
-      </div>
-      <div id="toast" role="status"></div>
-      <div id="controls">
-        <div id="instruct">Tap a lane or use the arrow keys</div>
-        <div id="lanes">
-          <button data-lane="0"><small>01</small>Azure City</button>
-          <button data-lane="1"><small>02</small>Sol Canyon</button>
-          <button data-lane="2"><small>03</small>Violet Ridge</button>
-        </div>
+        <div class="meta"><span>Android 10+</span><b></b>v1.4 preview<b></b>No root required</div>
       </div>
     </section>
-    <dialog id="panel">
-      <div id="dialogBody"></div>
-    </dialog>
-    <div id="notice" role="status"></div>
-    <noscript>Enable JavaScript to run the local demo.</noscript>
+    <section id="engine" aria-label="Explore the engine">
+      <div class="modules">
+        <div class="wrap module-list" role="tablist" aria-label="Components">
+          <button role="tab" id="launch" aria-controls="experiment" aria-selected="true">
+            <svg><use href="#rocket"/></svg><span>LaunchIQ<small>Launch prediction</small></span>
+          </button>
+          <button role="tab" id="load" aria-controls="experiment" aria-selected="false" tabindex="-1">
+            <svg><use href="#layers"/></svg><span>HyperLoad<small>Asset preloading</small></span>
+          </button>
+          <button role="tab" id="timing" aria-controls="experiment" aria-selected="false" tabindex="-1">
+            <svg><use href="#pulse"/></svg><span>ZeroStutter<small>Frame pacing</small></span>
+          </button>
+          <button role="tab" id="heat" aria-controls="experiment" aria-selected="false" tabindex="-1">
+            <svg><use href="#temp"/></svg><span>ThermalMind<small>Heat management</small></span>
+          </button>
+        </div>
+      </div>
+      <div class="wrap pair" id="experiment" role="tabpanel" aria-labelledby="launch">
+        <div>
+          <div class="eyebrow"><i></i>Inside the engine <span id="number">01 / 04</span></div>
+          <h2 id="question">Which scene should load first?</h2>
+          <p id="answer">LaunchIQ learns from the districts you start in. Recent choices carry more weight. Gate Rush prepares one likely texture while you’re still in the menu.</p>
+          <a class="text-link" href="https://github.com/jatinop7/FrameAhead/blob/main/docs/engine.md">Read the engine guide <svg><use href="#arrow"/></svg></a>
+        </div>
+        <div class="lab">
+          <div class="lab-top"><span>Try the model</span><button id="reset">↺ Reset</button></div>
+          <p id="instruction"></p>
+          <div id="controls"></div>
+          <div id="meters"></div>
+          <output id="out" aria-live="polite"></output>
+          <noscript>Enable JavaScript to test the engine or read the engine guide.</noscript>
+        </div>
+      </div>
+    </section>
+    <section id="benchmark" class="stripe">
+      <div class="wrap pair">
+        <a class="screen" href="play/" aria-label="Play the Gate Rush racing benchmark">
+          <img src="assets/race.webp" width="1280" height="720" alt="Gate Rush starting screen at Azure City">
+          <span><svg><use href="#playIcon"/></svg>Play Gate Rush</span>
+        </a>
+        <div>
+          <div class="eyebrow"><i></i>Gate Rush · Benchmark</div>
+          <h2>Six turns. One spare texture.</h2>
+          <p>Drive the track or replay the same six turns with three loading strategies. Each gets a 4 MiB texture cache. A late turn tests how a wrong prediction affects the wait.</p>
+          <h3>Total texture wait <span>Lower is better</span></h3>
+          <div class="chart">
+            <div>On demand <span><b style="width:100%"></b></span><strong>65.8 ms</strong></div>
+            <div>Heading <span><b style="width:65.96%"></b></span><strong>43.4 ms</strong></div>
+            <div>FrameAhead <span><b style="width:23.10%"></b></span><strong>15.2 ms</strong></div>
+          </div>
+          <p class="note">One early desktop replay with an untrained profile. It measured waits for missing textures. Average FPS showed no clear gain. These figures don’t establish a speedup in other games.</p>
+          <a class="text-link" href="https://github.com/jatinop7/FrameAhead/blob/main/docs/benchmark.md">How to reproduce the test <svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section id="iqoo">
+      <div class="wrap pair">
+        <div>
+          <div class="eyebrow"><i></i>Integration proposal</div>
+          <h2>A path to iQOO<br>Ultra Game Mode</h2>
+          <p>We’re Team Triverse, an independent iQOO Builders Cup team. Our goal is to help the phone decide when to prioritise performance and when to ease off.</p>
+          <dl>
+            <dt>Available today</dt><dd>FrameAhead predicts your next launch, checks for heat and schedules its own background loading. Gate Rush shows how a game can use the predictions during play.</dd>
+            <dt>Proposed for iQOO</dt><dd>With device maker support, Ultra Game Mode could use these signals to recommend supported frame rate or resolution settings. Players would keep the final say.</dd>
+            <dt>Where game support matters</dt><dd>BGMI and Free Fire can open from the launcher. Choosing their next map textures or changing their graphics requires game integration. ADB and Shizuku don’t provide that access.</dd>
+          </dl>
+          <a class="text-link" href="https://github.com/jatinop7/FrameAhead/blob/main/docs/iqoo-integration.md">Explore the proposal <svg><use href="#arrow"/></svg></a>
+        </div>
+        <div class="device">
+          <img src="assets/launcher.webp" width="720" height="1600" alt="FrameAhead Android game library and four engine readings on an emulator with test apps">
+          <div>
+            <h3>Try it on Android</h3>
+            <p>Android 10+ · Test build</p>
+            <a class="button primary" href="downloads/FrameAhead-1.4.apk" download><svg><use href="#download"/></svg>Download APK</a>
+            <a href="downloads/SHA256.txt">Verify SHA-256</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#overview"><img src="assets/mark.svg" alt="">FrameAhead</a>
+      <span>Built by Team Triverse · Independent project</span>
+      <a href="https://github.com/jatinop7/FrameAhead">Source code <svg><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
 </body>
 </html>

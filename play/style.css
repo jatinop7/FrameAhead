@@ -49,7 +49,7 @@ footer i{width:7px;height:7px;background:var(--teal);border-radius:50%;box-shado
 [data-screen=drive] .shade{background:linear-gradient(#030d1bea,transparent 26%,transparent 67%,#050e1bdd)}
 [data-screen=drive] header{left:3vw;right:3vw;top:3vh}
 [data-screen=drive] .brand{font-size:19px}
-.pauseIcon{border-inline:4px solid currentColor;display:block;width:12px;height:15px}
+.pauseIcon{border-left:4px solid currentColor;border-right:4px solid currentColor;display:block;width:12px;height:15px}
 #policyName{text-align:right;color:var(--teal)}
 .timer{position:absolute;top:3.4vh;left:50%;width:min(40vw,490px);transform:translateX(-50%)}
 .track{height:4px;background:#adc7d348;overflow:hidden;border-radius:4px}
@@ -153,3 +153,6 @@ th{font-size:11px;color:var(--muted)}
   .actions{margin-top:9px}footer{bottom:2.5%}
   h1{font-size:13vw}
 }
+#componentReport{margin:14px 0;padding:12px 14px;border-radius:12px;background:#112638}
+#componentReport summary{color:#50f1cd;font-weight:650;cursor:pointer}
+#componentReport p{font-size:14px;margin:10px 0 0;line-height:1.45}

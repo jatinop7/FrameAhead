@@ -152,7 +152,7 @@
   class FlightRenderer {
     constructor(canvas){
       this.canvas=canvas;
-      this.gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true,preserveDrawingBuffer:false});
+      this.gl=canvas.getContext('webgl',{alpha:false,antialias:!window.FrameAheadDevice,depth:true,preserveDrawingBuffer:false});
       if(!this.gl)throw Error('WebGL unavailable');
       this.vertices=new Float32Array(52000*9);
       this.onLost=e=>{e.preventDefault();this.lost=true;};
@@ -169,7 +169,7 @@
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       this.vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);
       gl.bufferData(gl.ARRAY_BUFFER,this.vertices.byteLength,gl.DYNAMIC_DRAW);
-      // Never pin a source canvas after the streamer's CPU-side cache evicts it.
+      // Never pin pixel data after the streamer's CPU-side cache evicts it.
       this.imageKeys=new WeakMap();this.nextKey=1;this.textures=[];this.lost=false;
     }
     bindTexture(source){
@@ -451,5 +451,89 @@
       gl.disable(gl.BLEND);gl.depthMask(true);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);
     }
   }
+  // Older Android WebViews can block the Android render thread in their WebGL
+  // compositor. Keep the same world coordinates, game logic and streamed pixels.
+  class LegacyRenderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d', {alpha:false});
+      this.images = new WeakMap();
+    }
+    atlas(pixels) {
+      if (!pixels) return null;
+      if (!this.images.has(pixels)) {
+        const surface = document.createElement('canvas');
+        surface.width = pixels.width;
+        surface.height = pixels.height;
+        surface.getContext('2d').putImageData(pixels, 0, 0);
+        this.images.set(pixels, surface);
+      }
+      return this.images.get(pixels);
+    }
+    render({distance, x, time, quality, district, texture, steer=0, target=null, gateRemaining=0}) {
+      const c = this.ctx, w = this.canvas.width, h = this.canvas.height;
+      const p = [['#28edff','#243a9e'],['#ff904c','#9e3341'],['#d78bff','#6333a4']][district];
+      const image = this.atlas(texture);
+      const horizon = h*.43, mid = w*.5, pilot = x*6.25, follow = pilot*.48;
+      const f = Math.min(h*.86, w*.56);
+      const sx = (a,z) => mid+(a-follow)*f/z, sy = z => horizon+h*3.5/z;
+      const poly = (color,...points) => {
+        c.fillStyle = color;
+        c.beginPath(); c.moveTo(points[0],points[1]);
+        for (let i=2;i<points.length;i+=2) c.lineTo(points[i],points[i+1]);
+        c.closePath(); c.fill();
+      };
+      const sky = c.createLinearGradient(0,0,0,horizon);
+      sky.addColorStop(0,'#090e36'); sky.addColorStop(.64,p[1]); sky.addColorStop(1,p[0]);
+      c.fillStyle=sky; c.fillRect(0,0,w,h);
+      c.fillStyle='#ffdea3'; c.beginPath();
+      c.arc(mid+h*.12,h*.24,h*.088,0,Math.PI*2); c.fill();
+      const count = [9,15,24][quality];
+      for (let i=count; i>=0; i--) {
+        const z=6+i*9-distance%9;
+        if(z<4) continue;
+        for(const side of [-1,1]){
+          const k=Math.floor(distance/9)+i+(side+1)*13;
+          const a=sx(side*(9+2*Math.sin(k)),z), b=f*7/z, left=side<0?a-b:a;
+          const height=f*(7+18*rand(k*7))/z, top=sy(z)-height;
+          c.fillStyle='#111936'; c.fillRect(left,top,b,height);
+          if(image){
+            c.globalAlpha=.68;
+            c.drawImage(image,(k%12)*64,0,64,256,left,top,b,height);
+            c.globalAlpha=1;
+          }
+          c.fillStyle=p[0]; c.fillRect(a,top,Math.max(1,f*.13/z),height);
+        }
+      }
+      const band = (a,b,z1,z2,color) => poly(color,sx(a,z1),sy(z1),sx(a,z2),sy(z2),
+          sx(b,z2),sy(z2),sx(b,z1),sy(z1));
+      band(-7,7,5,400,'#111b39');
+      for (const side of [-1,1]) {
+        band(side*6.9,side*7.1,5,400,p[0]);
+        for(let i=0;i<count;i++){
+          const z=6+10*i-distance%10;
+          if(z>0) band(side*2.2,side*2.31,z,z+4,'#bddeff');
+        }
+      }
+      if(target!==null){
+        const z=8.84+55*gateRemaining, r=2.25*f/z;
+        c.strokeStyle='#ffcf4d'; c.lineWidth=Math.max(2,r*.1);
+        c.beginPath(); c.arc(sx((target-1)*4.5,z),sy(z)-r,r,0,Math.PI*2); c.stroke();
+      }
+      c.save();
+      c.translate(sx(pilot,10),h*.69+Math.sin(time*4)*h*.005);
+      c.rotate(steer*.12); c.scale(h*.002,h*.002);
+      poly('#0a1634',-82,5,-73,-27,-30,-20,-17,-40,17,-40,30,-20,73,-27,82,5,34,23,-34,23);
+      for(const s of [-1,1]){
+        poly(p[0],s*27,12,s*70,2,s*58,54,s*43,54);
+        poly('#dcecff',s*15,-33,s*49,-6,s*77,-25,s*66,1,s*27,11);
+        poly('#3777e2',s*9,6,s*34,-3,s*22,20,s*7,15);
+      }
+      poly('#58edff',-14,-36,14,-36,23,-13,-23,-13);
+      poly('#ff567b',-20,4,20,4,14,10,-14,10);
+      c.restore();
+    }
+  }
   window.FlightRenderer=FlightRenderer;
+  window.LegacyRenderer=LegacyRenderer;
 })();
