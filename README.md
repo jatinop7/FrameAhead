@@ -6,11 +6,84 @@ Team Triverse built FrameAhead for the iQOO Builders Cup. This independent proje
 
 **[Project website](https://frameahead.nuvorix.in/)** · [Android preview v1.4](https://frameahead.nuvorix.in/downloads/FrameAhead-1.4.apk) · [Verify SHA-256](https://frameahead.nuvorix.in/downloads/SHA256.txt) · [iQOO proposal and ADB checks](docs/iqoo-integration.md)
 
-A hover racer is one second from a fork. There are three destinations and room for one extra texture. Which one should the game prepare? FrameAhead learns from steering, watches frame timing and uses Android thermal signals to decide whether to start the work.
+## Predict, prepare and adapt on Android
 
-![Gate Rush running in a browser, showing the three loading strategies and the Azure City track](docs/gate-rush.png)
+FrameAhead brings four components into one installable APK. LaunchIQ learns recent launch choices, HyperLoad prepares likely resources, ZeroStutter watches frame pressure and ThermalMind accounts for device heat. The app includes a game library and Gate Rush, where the complete engine runs during play.
 
-**[Play Gate Rush](https://frameahead.nuvorix.in/play/)** · [Project overview](docs/project-overview.md) · [Compare loading strategies](#compare-loading-strategies) · [Integrate the engine](docs/engine.md) · [Benchmark protocol](docs/benchmark.md) · [Tests](#tests)
+![FrameAhead Android game library on an emulator with test apps](site/assets/launcher.webp)
+
+**Start here** — [Download the APK](https://frameahead.nuvorix.in/downloads/FrameAhead-1.4.apk), install on Android 10+ and turn on Game Mode. No account or network permission is required.
+
+## Machine learning and the four core components
+
+The included game uses two models that learn locally during play. LaunchIQ uses adaptive frequency ranking, while ThermalMind uses Android signals and control rules. There is no pretrained model download, cloud inference or API key.
+
+### 01. LaunchIQ
+
+**A head start that learns from you.**
+
+The Android launcher ranks games from up to 32 launches. Recent choices count more, and launches in the same six-hour time block get extra weight. The included game uses decaying start counts to choose a district to prepare.
+
+- **Model or method** — Recency-weighted frequency ranking.
+- **Inputs** — Launch history and time of day.
+- **Decision** — Rank the next likely game or starting scene.
+
+An adaptive statistical predictor. The launcher uses a 0.90 recency decay and a 2× time-block weight. The game uses a 0.95 decay for starting-district counts.
+
+### 02. HyperLoad
+
+**Prepare the next moment.**
+
+A three-class softmax model predicts the next district in the included game. It combines a short motion forecast with corrections learned from the player’s completed turns, then prioritises a texture within the cache budget.
+
+- **Model or method** — Online multinomial logistic regression with a motion prior.
+- **Inputs** — Position, steering velocity and time to the next gate.
+- **Decision** — Three destination probabilities for texture preparation.
+
+Seven features feed 21 learned weights. Each observed turn updates the weights using a normalised cross-entropy gradient with gentle decay. The APK launcher separately preloads its own icons and startup resources.
+
+### 03. ZeroStutter
+
+**Give every frame room to breathe.**
+
+Inside the included game, a sigmoid model estimates the risk of a slow next frame. It learns from each subsequent frame interval. Sustained pressure can defer optional loading or reduce scene detail.
+
+- **Model or method** — Online binary logistic regression for frame risk.
+- **Inputs** — Smoothed frame load, missed-frame rate, load trend and thermal status.
+- **Decision** — Slow-frame risk, prefetch permission and scene detail.
+
+Five learned correction weights adjust a fixed timing estimate. Updates use the previous prediction and the next observed interval. The native launcher uses exponential moving averages and scheduling thresholds for its own window.
+
+### 04. ThermalMind
+
+**Know when to push. Know when to pause.**
+
+ThermalMind reads device thermal status and a 30-second forecast when Android and the device support it. Thermal pressure holds optional work while essential assets can still load on demand.
+
+- **Model or method** — Android thermal signals with a threshold-based controller.
+- **Inputs** — Android thermal status and supported thermal headroom forecasts.
+- **Decision** — Pause optional preparation and constrain game detail.
+
+The forecast comes from Android. FrameAhead does not train a separate temperature model. Its native controller holds preparation at moderate thermal status or a forecast value of at least 0.85.
+
+### Where the models run
+
+The online softmax and logistic models live in [`web/engine.js`](web/engine.js), bundled in the Android WebView. HyperLoad’s turn weights and the game’s launch counts can be saved locally. ZeroStutter’s learned frame corrections reset with the runtime. The native [`LauncherEngine.java`](android/app/src/main/java/app/frameahead/demo/LauncherEngine.java) implements launch ranking, moving averages and scheduling rules for the launcher.
+
+These components act on FrameAhead’s own resources and the included game. BGMI and Free Fire launch normally. Their private assets, internal frame timings and graphics settings require game integration.
+
+## Finale roadmap for iQOO Ultra Game Mode
+
+1. **Validate on provided devices.** Install the APK and capture repeatable launch, frame and thermal baselines on physical iQOO hardware.
+2. **Identify supported controls.** Work with iQOO engineers to establish which Game Mode interfaces and platform permissions are available.
+3. **Build an approved adapter.** Connect predictions to supported performance controls, with player choice and a way to restore previous settings.
+4. **Measure the outcome.** Compare loading waits, frame consistency, thermal behaviour and overhead across repeated sessions.
+
+Integration is proposed and requires iQOO support and access. No partnership or integration is confirmed. Device access alone does not enable control of another game’s internal asset streamer. See the [integration proposal](docs/iqoo-integration.md).
+
+## Evidence and current scope
+
+One early desktop replay measured total missing-texture waits of **65.8 ms** for on-demand loading, **43.4 ms** for heading-based loading and **15.2 ms** for FrameAhead. Each strategy used a 4 MiB texture cache. This was an untrained profile in the controlled game. Average FPS showed no clear gain, and these results do not establish improvements in commercial games or on physical iQOO devices. See the [benchmark protocol](docs/benchmark.md) for methodology and reproduction.
 
 ## Use Game Mode on Android
 
