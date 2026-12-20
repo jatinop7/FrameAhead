@@ -24,6 +24,10 @@ The included game uses two models that learn locally during play. LaunchIQ uses 
 
 The Android launcher ranks games from up to 32 launches. Recent choices count more, and launches in the same six-hour time block get extra weight. The included game uses decaying start counts to choose a district to prepare.
 
+**Gaming example — Your usual evening squad session.** You usually open BGMI or Free Fire in the evening. LaunchIQ can use launches made through FrameAhead to rank that game near the top of your library. In the included game, the same idea prioritises a likely starting district before you press Start.
+
+The current launcher helps you reach your next game. Preparing private game assets or reducing that game’s startup time needs integration and measurement.
+
 - **Model or method** — Recency-weighted frequency ranking.
 - **Inputs** — Launch history and time of day.
 - **Decision** — Rank the next likely game or starting scene.
@@ -35,6 +39,10 @@ An adaptive statistical predictor. The launcher uses a 0.90 recency decay and a 
 **Prepare the next moment.**
 
 A three-class softmax model predicts the next district in the included game. It combines a short motion forecast with corrections learned from the player’s completed turns, then prioritises a texture within the cache budget.
+
+**Gaming example — Turning into a new area.** Imagine moving into a new compound in BGMI or rounding a corner in Free Fire when the next area still needs to load. With game integration, HyperLoad could use movement signals to prepare likely upcoming assets. In our included game, it already predicts the next district and requests its texture ahead of the turn.
+
+This is an integration use case for commercial games. A wrong prediction can waste a preload, so essential assets still load on demand.
 
 - **Model or method** — Online multinomial logistic regression with a motion prior.
 - **Inputs** — Position, steering velocity and time to the next gate.
@@ -48,6 +56,10 @@ Seven features feed 21 learned weights. Each observed turn updates the weights u
 
 Inside the included game, a sigmoid model estimates the risk of a slow next frame. It learns from each subsequent frame interval. Sustained pressure can defer optional loading or reduce scene detail.
 
+**Gaming example — A hitch while you move into cover.** Imagine a brief visual freeze as you turn toward cover during a firefight. In an integrated game, ZeroStutter could defer optional loading when frame pressure rises. Our included game uses frame-risk predictions to decide when to hold that work and adjust detail.
+
+This targets local frame hitches. A hit arriving after you appear behind a wall can involve network delay and server hit registration. FrameAhead does not control those systems or guarantee that the hit will disappear.
+
 - **Model or method** — Online binary logistic regression for frame risk.
 - **Inputs** — Smoothed frame load, missed-frame rate, load trend and thermal status.
 - **Decision** — Slow-frame risk, prefetch permission and scene detail.
@@ -60,11 +72,19 @@ Five learned correction weights adjust a fixed timing estimate. Updates use the 
 
 ThermalMind reads device thermal status and a 30-second forecast when Android and the device support it. Thermal pressure holds optional work while essential assets can still load on demand.
 
+**Gaming example — Several matches into a warm session.** After several BGMI or Free Fire matches, you return to the launcher with a warm phone. ThermalMind can read supported Android thermal signals and hold FrameAhead’s optional preparation. In the included game, thermal pressure also limits speculative loading and detail.
+
+The proposed iQOO integration would explore supported performance controls during play. Reduced heating, stable FPS and longer sessions are outcomes to validate on hardware, not current guarantees.
+
 - **Model or method** — Android thermal signals with a threshold-based controller.
 - **Inputs** — Android thermal status and supported thermal headroom forecasts.
 - **Decision** — Pause optional preparation and constrain game detail.
 
 The forecast comes from Android. FrameAhead does not train a separate temperature model. Its native controller holds preparation at moderate thermal status or a forecast value of at least 0.85.
+
+### Why a hit can arrive after reaching cover
+
+Network delay and server hit registration can make a hit appear after you have reached cover on your screen. FrameAhead cannot guarantee that this stops. Its frame scheduling and resource preparation target local rendering and loading work. [Riot Games explains this general multiplayer networking tradeoff](https://www.riotgames.com/en/news/peeking-valorants-netcode). A specific BGMI or Free Fire incident requires evidence from that game and session.
 
 ### Where the models run
 
