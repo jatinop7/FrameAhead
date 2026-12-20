@@ -103,18 +103,18 @@ function trial(duration,status) {
     ' · ' + levels[result.quality].toLowerCase() + ' detail';
 }
 const examples = [
-  ['Which scene should load first?',
-   'LaunchIQ learns from the districts you start in. Recent choices carry more weight. Gate Rush prepares one likely texture while you’re still in the menu.',
+  ['A head start that learns from you.',
+   'LaunchIQ turns recent choices into a prediction of what comes next. The Android launcher learns your game launches. Inside the included game, it prioritises a likely starting scene so preparation can begin before play.',
    'Pick a starting district a few times. Watch the share of recent starts change.', starts],
-  ['Where will you turn?',
-   'HyperLoad combines a short motion forecast with steering patterns it learns as you play. The leading district gets the one spare slot in memory.',
+  ['Prepare the next moment.',
+   'HyperLoad brings prediction to resource preparation. In the included game, it combines motion forecasts with learned steering patterns to prepare a likely next texture within a fixed memory budget. The launcher prepares FrameAhead’s own resources.',
    'Steer left or right from the centre. These are the model’s initial predictions one second before a turn.', turns],
-  ['Can the next frame afford it?',
-   'ZeroStutter learns from recent frame intervals. When a slow frame looks likely, it defers optional work. Sustained pressure can lower scene detail.',
+  ['Give every frame room to breathe.',
+   'ZeroStutter watches frame timing and defers optional work when pressure rises. In the included game, sustained pressure can also lower scene detail. In the launcher, it keeps resource preparation aware of FrameAhead’s own frame budget.',
    'Pick a simulated frame interval. See the share of the next 60 frames at each detail level after a 60-frame warm-up.',
    () => options(['16 ms','25 ms','40 ms'],i => trial([16,25,40][i],0),0)],
-  ['When should loading wait?',
-   'ThermalMind reads Android’s thermal status and a 30-second forecast when available. It can hold speculative loads while essential assets still load on demand.',
+  ['Know when to push. Know when to pause.',
+   'ThermalMind brings device heat into the decision. It reads Android’s thermal status and a 30-second forecast when available, holding speculative loading under thermal pressure while essential assets remain available on demand.',
    'Choose a simulated thermal status at 16 ms per frame. Bars show detail over 60 frames after warm-up. This page does not read your phone.',
    () => options(['Normal','Moderate','Severe'],i => trial(16,[0,2,3][i]),0)]
 ];
