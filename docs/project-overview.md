@@ -1,10 +1,12 @@
 # FrameAhead
 
-**An on-device predictive performance engine for mobile games**
+**An on-device predictive performance engine designed for integration with iQOO Ultra Game Mode**
 
 Team Triverse · iQOO Builders Cup · Open Innovation
 
-[Play Gate Rush](https://jatinop7.github.io/FrameAhead/) · [Explore the engine](engine.md) · [Run the benchmark](benchmark.md)
+[Website](https://frameahead.nuvorix.in/) · [Play Gate Rush](https://frameahead.nuvorix.in/play/) · [Explore the engine](engine.md) · [Run the benchmark](benchmark.md)
+
+The Android launcher and Gate Rush are available today. Our [iQOO integration proposal](iqoo-integration.md) explains what a device maker could support, how to test available Android modes and where game developer participation remains essential.
 
 ## The idea in one turn
 
@@ -32,7 +34,7 @@ A correct prediction and a ready texture are different outcomes. A correct guess
 
 While the player is in the menu, LaunchIQ picks one starting district to prepare. Each manual start discounts older counts by 5% and adds a vote for the chosen district. This lets a change in habit gradually replace an old preference.
 
-The demo measures time from tapping **Start run** to submitting the first gameplay draw. Android process startup, authentication and matchmaking fall outside that interval.
+Gate Rush measures time from tapping **Start run** to submitting the first gameplay draw. Android process startup, authentication and matchmaking fall outside that interval.
 
 ### HyperLoad · Predict the next district
 
@@ -50,7 +52,7 @@ A hitch can pause optional loading. Sustained pressure reduces scene detail. Onc
 
 The Android app reads system thermal status and, on supported devices, the operating system's 30-second thermal forecast. Under pressure, FrameAhead can hold optional loads and cap visual detail. Required assets still load when needed. In a browser, thermal data is marked unavailable.
 
-HyperLoad and ZeroStutter are the two learned models. LaunchIQ uses recency-weighted counts, and ThermalMind applies rules to Android's signals. All decisions run locally. The Android demo requests no internet permission, and players can reset their saved profile.
+HyperLoad and ZeroStutter are the two learned models. LaunchIQ uses recency-weighted counts, and ThermalMind applies rules to Android's signals. All decisions run locally. The Android app requests no internet permission, and players can reset their saved profile.
 
 ## What we built
 

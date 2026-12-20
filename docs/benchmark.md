@@ -16,7 +16,9 @@ The three policies start from the selected district and follow the same six cros
 
 Each pass starts with a fresh logical cache and resets the short-term frame model. The learned lane model is copied from the same saved profile. The replay never trains on its own answers. Repeated passes reuse the browser process, worker and renderer, so OS, GPU and runtime caches can be warm.
 
-Each district gets a deterministic 1024 × 512 RGBA texture. A worker generates real pixel data and transfers it to a canvas. If a worker is unavailable the game builds the texture on the main thread. The cache pins the active district and keeps one spare slot. A wrong prediction may consume work and evict a useful spare. The renderer separately caches GPU textures. No artificial sleep is added to any policy.
+Each district gets a deterministic 1024 × 512 RGBA texture. A worker generates pixel data and WebGL uploads it directly from ImageData. If a worker is unavailable the game builds the texture on the main thread. The cache pins the active district and keeps one spare slot. A wrong prediction may consume work and evict a useful spare. The renderer separately caches GPU textures. No artificial sleep is added to any policy.
+
+Reports include the renderer. Android WebViews based on Chromium 70–89 use the lighter Canvas2D track and a smaller render target to avoid stalls in older WebGL implementations. Other Android WebViews use WebGL without multisampling. Compare results only on the same device, renderer and WebView version. The four-component breakdown uses a 0.40 slow-frame risk threshold and counts moderate or higher thermal pressure from current status or forecast.
 
 When frame pressure blocks ordinary prefetching, the game can delay the request until the final half second. This fallback requires a background worker, a frame interval under 80 ms and no reported heat warning. A required load always goes ahead at the gate.
 

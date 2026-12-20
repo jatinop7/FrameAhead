@@ -1,16 +1,38 @@
 # FrameAhead
 
-**An on-device performance engine for Android games, with a playable WebGL benchmark.**
+**An on-device predictive performance engine designed for integration with iQOO Ultra Game Mode.**
+
+Team Triverse built FrameAhead for the iQOO Builders Cup. This independent project includes an Android launcher and Gate Rush, a playable benchmark. The proposed iQOO system integration requires device maker support.
+
+**[Project website](https://frameahead.nuvorix.in/)** · [Android preview v1.4](https://frameahead.nuvorix.in/downloads/FrameAhead-1.4.apk) · [Verify SHA-256](https://frameahead.nuvorix.in/downloads/SHA256.txt) · [iQOO proposal and ADB checks](docs/iqoo-integration.md)
 
 A hover racer is one second from a fork. There are three destinations and room for one extra texture. Which one should the game prepare? FrameAhead learns from steering, watches frame timing and uses Android thermal signals to decide whether to start the work.
 
 ![Gate Rush running in a browser, showing the three loading strategies and the Azure City track](docs/gate-rush.png)
 
-**[Play Gate Rush on GitHub Pages](https://jatinop7.github.io/FrameAhead/)** · [Project overview](docs/project-overview.md) · [Compare loading strategies](#compare-loading-strategies) · [Integrate the engine](docs/engine.md) · [Benchmark protocol](docs/benchmark.md) · [Tests](#tests)
+**[Play Gate Rush](https://frameahead.nuvorix.in/play/)** · [Project overview](docs/project-overview.md) · [Compare loading strategies](#compare-loading-strategies) · [Integrate the engine](docs/engine.md) · [Benchmark protocol](docs/benchmark.md) · [Tests](#tests)
 
-## Run the demo
+## Use Game Mode on Android
 
-**Online** — [Open the playable demo](https://jatinop7.github.io/FrameAhead/) and choose **Start run** or **Benchmark**. The browser keeps its own learning history on this device.
+1. [Build and install the APK](#build-for-android) on Android 10 or newer. Open **FrameAhead** and turn on **Game Mode**.
+2. Tap a game in **My games** to launch it normally. The library refreshes when you return. LaunchIQ moves its next pick to the top and labels your last opened game.
+3. Use **Manage** (or **Add games** if the library is empty) to search launcher apps by name or package, select missing titles or hide others, then tap **Save**. Removing a game from the list leaves it installed.
+4. Tap **Launcher engine → Details** for current readings and a launch history reset. Tap **Gate Rush** to race or benchmark. Choose **FrameAhead**, finish a run and open **What the four components did** in the results. Gate Rush also works with Game Mode off.
+
+Game Mode uses Android launcher metadata, the legacy game flag and a few known package IDs. Apps hidden by Android or in another profile may be unavailable. The switch, library overrides, last opened package and up to 32 launches (package and six-hour time block) stay on this device. Switching it off hides the library, stops new scans and clears the Gate Rush startup cache. No internet, usage access or overlay permission is required.
+
+| Component | Android launcher | Gate Rush |
+| --- | --- | --- |
+| LaunchIQ | Ranks visible games by recency, frequency and time of day | Warms the likely starting district |
+| HyperLoad | Fetches icons one screen ahead in the direction of scrolling and caches up to 192 KiB of Gate Rush startup files | Predicts the next turn and requests a texture |
+| ZeroStutter | Measures this window’s frame durations and defers optional loads after a hitch or sustained pressure | Estimates slow-frame risk and changes detail |
+| ThermalMind | Checks Android thermal status and an optional 30-second forecast, pauses optional work and warns before launch under pressure | Limits detail and speculative texture loading |
+
+The launcher uses its own timing rules. The steering and frame prediction models run inside Gate Rush. An external game launches normally. FrameAhead has no access to its private assets, frame timings or graphics settings.
+
+## Play Gate Rush
+
+**Online** — [Play Gate Rush](https://frameahead.nuvorix.in/play/) and choose **Start run** or **Benchmark**. The browser keeps its own learning history on this device.
 
 **Desktop** — Open [`web/index.html`](web/index.html) from a local checkout in a WebGL-enabled browser. The game needs no package install or server. To use a local web server instead, run `python -m http.server 8080 --bind 127.0.0.1 --directory web` from the project root and visit [localhost:8080](http://localhost:8080).
 
@@ -48,7 +70,7 @@ Click **Benchmark → Run benchmark** for a roughly 45-second replay. All three 
 
 Read **Wait ms** alongside **Ready**, **P95 ms** and **FPS**. A lower wait can come with more wasted work. Use **Export JSON** to inspect individual gates, held requests, unused preloads and quality levels. The test leaves your saved model unchanged.
 
-**Scope.** This is a prototype for games that integrate the engine. The demo generates actual district textures locally and measures the waits for those textures. LaunchIQ measures the path from tapping Start to submitting the first gameplay draw. Device-wide acceleration, other installed games, Android process startup and online matchmaking are outside this demo. The [measurement guide](docs/benchmark.md) explains how to test on hardware before reporting a performance gain.
+**Scope.** This is a prototype for games that integrate the engine. Gate Rush generates actual district textures locally and measures the waits for those textures. LaunchIQ measures the path from tapping Start to submitting the first gameplay draw. Device-wide acceleration, other installed games, Android process startup and online matchmaking are outside this benchmark. The [measurement guide](docs/benchmark.md) explains how to test on hardware before reporting a performance gain.
 
 ## Build for Android
 
@@ -91,6 +113,13 @@ See [the integration guide](docs/engine.md) for persistence, feature ranges, ris
 
 ## Tests
 
+With JDK 17 or newer, exercise the launcher’s ranking and work scheduling decisions without an Android runtime.
+
+```sh
+javac -d android/build/checks android/app/src/main/java/app/frameahead/demo/LauncherEngine.java tests/LauncherEngineTest.java
+java -cp android/build/checks app.frameahead.demo.LauncherEngineTest
+```
+
 With Node.js 22 or later, run the dependency-free unit tests from the repository root.
 
 ```sh
@@ -107,9 +136,15 @@ python tests/browser_smoke.py
 
 [GitHub Actions](.github/workflows/checks.yml) runs these checks and builds a debug APK on pushes and pull requests.
 
-## Update the hosted demo
+## Build the project website
 
-GitHub Pages serves the root of the `gh-pages` branch. After committing changes to `web/` on `main`, run `git subtree push --prefix=web origin gh-pages` from the repository root to publish them. The Android sources and test files stay on `main`.
+Run `sh gradlew :app:assemblePreview` inside `android/`. The preview disables debugging and uses the local development signing key for testing. From the repository root run the following command with an empty output directory.
+
+```sh
+python tools/build_site.py build/pages android/app/build/outputs/apk/preview/app-preview.apk
+```
+
+Deploy the contents of `build/pages` to the root of `gh-pages`, preserving `CNAME`. The builder combines the project page in `site/`, Gate Rush at `/play/`, and the APK with its SHA-256 checksum. The site uses local Inter and Exo 2 fonts under the licenses in `site/assets/`. Its cover is original AI-generated concept art. The Android screenshot uses test apps.
 
 ## Project map
 

@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+    android:paddingHorizontal="20dp" android:paddingVertical="9dp" android:minHeight="62dp">
+    <ImageView android:id="@+id/icon" android:layout_width="38dp" android:layout_height="38dp"
+        android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical" android:layout_marginHorizontal="12dp">
+        <TextView style="@style/Label" android:id="@+id/title" android:maxLines="2" android:ellipsize="end"/>
+        <TextView style="@style/Label.Caption" android:id="@+id/subtitle" android:maxLines="1" android:ellipsize="middle"/>
+    </LinearLayout>
+    <CheckBox android:id="@+id/selected" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:focusable="false" android:clickable="false"/>
+</LinearLayout>

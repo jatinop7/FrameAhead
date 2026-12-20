@@ -1,0 +1,87 @@
+<resources>
+    <color name="surface">#090E16</color>
+    <color name="card">#131C28</color>
+    <color name="aqua">#50F1CD</color>
+    <color name="paper">#F3F7FF</color>
+    <color name="muted">#A6B7CA</color>
+    <style name="Library" parent="FrameAhead">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:colorAccent">@color/aqua</item>
+        <item name="android:textColorPrimary">@color/paper</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/paper</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="Label.Caption">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="Chip" parent="Label">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/action</item>
+        <item name="android:textColor">@color/aqua</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+    <string name="about_title">FrameAhead · Team Triverse</string>
+    <string name="about_body">We designed FrameAhead for a proposed integration with iQOO Ultra Game Mode. This independent build runs on your phone without root, ADB or Shizuku.\n\nToday the launcher predicts your next game and checks for heat. Gate Rush also lets the engine prepare textures and adapt graphics. External games keep control of their own content.\n\nWith device maker support, the engine could recommend supported performance modes as the phone heats up.\n\nTap Manage to edit your library. Open Launcher engine to reset your last 32 launch choices. Your preferences stay on this device.</string>
+    <string name="off_title">One home for your games</string>
+    <string name="off_body">Turn on Game Mode to find games on this phone and launch them from here.</string>
+    <string name="empty_title">No games detected</string>
+    <string name="empty_body">Some games have no category. Pick them from your installed apps.</string>
+    <string name="mode">Game Mode</string>
+    <string name="on_label">On</string>
+    <string name="off_label">Off</string>
+    <string name="retry">Retry</string>
+    <string name="manage">Manage</string>
+    <string name="games">My games</string>
+    <string name="scan">Finding games…</string>
+    <string name="scan_error">Couldn’t read your apps. Try again.</string>
+    <string name="open_error">This game is no longer available. Refreshing your library…</string>
+    <string name="turn_on">Turn on Game Mode</string>
+    <string name="add_games">Add games</string>
+    <string name="gate_rush">Gate Rush</string>
+    <string name="gate_rush_subtitle">Race &amp; benchmark</string>
+    <string name="pick_title">Manage games</string>
+    <string name="pick_hint">Search installed apps</string>
+    <string name="no_matches">No matching apps</string>
+    <string name="save">Save</string>
+    <string name="last_opened">Last opened</string>
+    <string name="suggested">LaunchIQ pick</string>
+    <string name="suggested_last">LaunchIQ · Last opened</string>
+    <string name="engine_panel">Launcher engine</string>
+    <string name="details">Details ›</string>
+    <string name="learning">Learning</string>
+    <string name="cache_ready">Gate Rush ready</string>
+    <string name="cache_loading">Preparing…</string>
+    <string name="cache_paused">Paused</string>
+    <string name="cache_on_demand">On demand</string>
+    <string name="frame_watch">Monitoring UI</string>
+    <string name="frame_hold">Work deferred</string>
+    <string name="heat_hold">Heat hold</string>
+    <string name="thermal_unknown">Unavailable</string>
+    <string name="reset_history">Reset launch history</string>
+    <string name="thermal_advice">ThermalMind has paused optional loads because Android reports heat or forecasts high thermal pressure. You can let the phone cool before starting.</string>
+    <string name="open_anyway">Open anyway</string>
+    <string name="engine_info">LaunchIQ\n%1$s · Recent launches and time of day guide your next pick.\n\nHyperLoad\n%2$s · Preloads library icons and Gate Rush startup files.\n\nZeroStutter\n%3$d of %4$d launcher frames exceeded 125%% of their time budget. Slow frames delay optional loads.\n\nThermalMind\n%5$s · 30-second forecast %6$s. Moderate heat or a forecast of 0.85 or higher pauses preloading.\n\nAll games in your library get launch predictions and pre-launch thermal checks. FrameAhead manages in-game asset loading and graphics in integrated games such as Gate Rush.</string>
+    <string name="play">Play %1$s</string>
+    <string name="battery">Battery %1$d%%</string>
+    <string name="battery_na">Battery —</string>
+    <string name="thermal">Thermal</string>
+    <string-array name="heat">
+        <item>Normal</item><item>Light</item><item>Moderate</item><item>Severe</item>
+        <item>Critical</item><item>Emergency</item><item>Shutdown</item>
+    </string-array>
+</resources>

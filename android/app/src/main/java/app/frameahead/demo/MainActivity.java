@@ -40,6 +40,10 @@ public final class MainActivity extends Activity {
         game.setVerticalScrollBarEnabled(false);
         game.setHorizontalScrollBarEnabled(false);
         WebSettings settings = game.getSettings();
+        // Pair the legacy canvas path with software composition on Chromium 70–89.
+        if (settings.getUserAgentString().matches(".*Chrome/[78][0-9]\\..*")) {
+            game.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setSupportZoom(false);

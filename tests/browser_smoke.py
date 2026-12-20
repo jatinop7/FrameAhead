@@ -33,6 +33,7 @@ def exercise(page, output):
     download.value.save_as(output)
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["kind"] == "benchmark"
+    assert report["renderer"] == "WebGL"
     assert report["learnedGates"] == 0
     assert [r["policy"] for r in report["runs"]] == ["demand", "heading", "ml"]
     for run in report["runs"]:
@@ -40,6 +41,7 @@ def exercise(page, output):
         assert run["frames"] > 0 and run["p95Ms"] > 0
         assert run["peakAtlasMiB"] == 4 and not run["interrupted"]
         assert run["maxThermalStatus"] == -1
+        assert run["thermalFrames"] == 0 and 0 <= run["riskFrames"] <= run["frames"]
         assert [g["lane"] for g in run["gates"]] == [2, 0, 1, 2, 1, 0]
         print(run["policy"], run["readyGates"], "ready,", run["gateWaitMs"], "ms of asset wait")
 
@@ -50,8 +52,29 @@ def exercise(page, output):
         page.locator("button.target").click()
     page.locator("#export").wait_for(timeout=20000)
     assert page.locator("#panel h2").text_content() == "6 of 6 rings"
+    page.locator("#componentReport summary").click()
+    breakdown = page.locator("#componentReport").inner_text()
+    for name in ("LaunchIQ", "HyperLoad", "ZeroStutter", "ThermalMind"):
+        assert name in breakdown
+    assert "No thermal signal available" in breakdown
     page.reload()
     assert page.locator("#experience").text_content() == "6 learned gates"
+    assert not errors, errors
+
+
+def check_legacy(page):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("""window.FrameAheadDevice = {
+        thermalStatus: () => 0, thermalForecast: () => 0.9
+    }""")
+    page.goto(URL)
+    assert "Lite" in page.locator("#platform").text_content()
+    assert "Thermal hold" in page.locator("#ready").text_content()
+    page.locator("#playRun").click()
+    page.wait_for_function("document.getElementById('fps').textContent !== '—'")
+    assert page.locator("#quality").text_content() in ("Low", "Medium")
+    assert page.evaluate("!!document.getElementById('world').getContext('2d')")
     assert not errors, errors
 
 
@@ -64,6 +87,8 @@ if __name__ == "__main__":
         try:
             exercise(browser.new_page(viewport={"width": 840, "height": 390}),
                      Path(tmp) / "test-report.json")
+            check_legacy(browser.new_page(viewport={"width": 840, "height": 390},
+                                          user_agent="Android Chrome/83.0.4103.106"))
         finally:
             browser.close()
         print("FrameAhead browser checks passed.")

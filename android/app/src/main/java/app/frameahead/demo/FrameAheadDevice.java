@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 
@@ -41,15 +42,24 @@ public final class FrameAheadDevice {
         }
     }
 
-    // Normalized thermal headroom, not degrees. The web client spaces samples by >= 12 s.
+    // The launcher and WebView share one sampling interval across activity transitions.
+    private static long nextReading;
+    private static double cachedForecast = -1;
     @JavascriptInterface
     public double thermalForecast() {
         if (power == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return -1;
-        try {
-            float reading = power.getThermalHeadroom(30);
-            return Float.isFinite(reading) && reading >= 0 ? reading : -1;
-        } catch (RuntimeException unavailable) {
-            return -1;
+        synchronized (FrameAheadDevice.class) {
+            long now = SystemClock.elapsedRealtime();
+            if (now >= nextReading) {
+                nextReading = now + 12000;
+                try {
+                    float reading = power.getThermalHeadroom(30);
+                    cachedForecast = Float.isFinite(reading) && reading >= 0 ? reading : -1;
+                } catch (RuntimeException unavailable) {
+                    cachedForecast = -1;
+                }
+            }
+            return cachedForecast;
         }
     }
 

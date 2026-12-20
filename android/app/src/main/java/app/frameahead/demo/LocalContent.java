@@ -53,7 +53,7 @@ final class LocalContent extends WebViewClient {
                     || segment.indexOf(0) >= 0) return missing();
         }
         try {
-            InputStream stream = assets.open(name, AssetManager.ACCESS_STREAMING);
+            InputStream stream = GameAssets.open(assets, name);
             Map<String, String> headers = new HashMap<>();
             headers.put("Content-Security-Policy", POLICY);
             headers.put("X-Content-Type-Options", "nosniff");

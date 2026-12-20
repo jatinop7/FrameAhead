@@ -1,0 +1,42 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/engine" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="14dp" android:background="@drawable/tile" android:orientation="vertical"
+    android:padding="14dp" android:visibility="gone" android:focusable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView style="@style/Label" android:text="@string/engine_panel" android:layout_width="0dp"
+            android:layout_weight="1" android:textStyle="bold"/>
+        <TextView style="@style/Label.Caption" android:text="@string/details" android:textColor="@color/aqua"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView style="@style/Label" android:drawableStart="@drawable/ic_racer" android:drawablePadding="6dp"
+                android:text="@string/launchIQ_name" android:textSize="14sp" android:gravity="center_vertical"/>
+            <TextView style="@style/Label.Caption" android:id="@+id/launchIQ" android:layout_marginStart="28dp"
+                android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="4dp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView style="@style/Label" android:drawableStart="@drawable/ic_layers" android:drawablePadding="6dp"
+                android:text="@string/hyperLoad_name" android:textSize="14sp" android:gravity="center_vertical"/>
+            <TextView style="@style/Label.Caption" android:id="@+id/hyperLoad" android:layout_marginStart="28dp"
+                android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="4dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView style="@style/Label" android:drawableStart="@drawable/ic_pulse" android:drawablePadding="6dp"
+                android:text="@string/zeroStutter_name" android:textSize="14sp" android:gravity="center_vertical"/>
+            <TextView style="@style/Label.Caption" android:id="@+id/zeroStutter" android:layout_marginStart="28dp"
+                android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="4dp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView style="@style/Label" android:drawableStart="@drawable/ic_heat" android:drawablePadding="6dp"
+                android:text="@string/thermalMind_name" android:textSize="14sp" android:gravity="center_vertical"/>
+            <TextView style="@style/Label.Caption" android:id="@+id/thermalMind" android:layout_marginStart="28dp"
+                android:maxLines="1" android:ellipsize="end" android:layout_marginEnd="4dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

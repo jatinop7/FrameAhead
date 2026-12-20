@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingTop="12dp">
+    <EditText android:id="@+id/query" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp" android:minHeight="48dp" android:hint="@string/pick_hint"
+        android:inputType="textFilter" android:imeOptions="actionDone" android:singleLine="true"/>
+    <ListView android:id="@+id/choices" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:divider="@null" android:scrollbarStyle="insideInset" android:layout_marginTop="6dp"/>
+    <TextView style="@style/Label.Caption" android:id="@+id/noMatches" android:layout_gravity="center_horizontal"
+        android:text="@string/no_matches" android:padding="20dp" android:visibility="gone"/>
+</LinearLayout>
