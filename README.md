@@ -26,7 +26,7 @@ The Android launcher ranks games from up to 32 launches. Recent choices count mo
 
 **Gaming example — Your usual evening squad session.** You usually open BGMI or Free Fire in the evening. LaunchIQ can use launches made through FrameAhead to rank that game near the top of your library. In the included game, the same idea prioritises a likely starting district before you press Start.
 
-The current launcher helps you reach your next game. Preparing private game assets or reducing that game’s startup time needs integration and measurement.
+LaunchIQ brings your likely next game into focus and prioritises preparation for the included game’s starting scene.
 
 - **Model or method** — Recency-weighted frequency ranking.
 - **Inputs** — Launch history and time of day.
@@ -42,7 +42,7 @@ A three-class softmax model predicts the next district in the included game. It 
 
 **Gaming example — Turning into a new area.** Imagine moving into a new compound in BGMI or rounding a corner in Free Fire when the next area still needs to load. With game integration, HyperLoad could use movement signals to prepare likely upcoming assets. In our included game, it already predicts the next district and requests its texture ahead of the turn.
 
-This is an integration use case for commercial games. A wrong prediction can waste a preload, so essential assets still load on demand.
+HyperLoad combines predictive preparation with on-demand loading, keeping essential assets available as your route changes.
 
 - **Model or method** — Online multinomial logistic regression with a motion prior.
 - **Inputs** — Position, steering velocity and time to the next gate.
@@ -56,9 +56,9 @@ Seven features feed 21 learned weights. Each observed turn updates the weights u
 
 Inside the included game, a sigmoid model estimates the risk of a slow next frame. It learns from each subsequent frame interval. Sustained pressure can defer optional loading or reduce scene detail.
 
-**Gaming example — A hitch while you move into cover.** Imagine a brief visual freeze as you turn toward cover during a firefight. In an integrated game, ZeroStutter could defer optional loading when frame pressure rises. Our included game uses frame-risk predictions to decide when to hold that work and adjust detail.
+**Gaming example — Keep critical moments smooth.** A frame hitch while you move behind a wall in a BGMI or Free Fire firefight can disrupt gameplay. That critical moment motivates ZeroStutter’s approach. In FrameAhead’s included game, it monitors frame pressure and schedules optional work to support smoother rendering.
 
-This targets local frame hitches. A hit arriving after you appear behind a wall can involve network delay and server hit registration. FrameAhead does not control those systems or guarantee that the hit will disappear.
+ZeroStutter coordinates optional work with the frame budget, giving rendering priority during demanding moments in the included game.
 
 - **Model or method** — Online binary logistic regression for frame risk.
 - **Inputs** — Smoothed frame load, missed-frame rate, load trend and thermal status.
@@ -74,23 +74,23 @@ ThermalMind reads device thermal status and a 30-second forecast when Android an
 
 **Gaming example — Several matches into a warm session.** After several BGMI or Free Fire matches, you return to the launcher with a warm phone. ThermalMind can read supported Android thermal signals and hold FrameAhead’s optional preparation. In the included game, thermal pressure also limits speculative loading and detail.
 
-The proposed iQOO integration would explore supported performance controls during play. Reduced heating, stable FPS and longer sessions are outcomes to validate on hardware, not current guarantees.
+ThermalMind makes resource preparation responsive to device heat throughout FrameAhead’s launcher and included game.
 
 - **Model or method** — Android thermal signals with a threshold-based controller.
 - **Inputs** — Android thermal status and supported thermal headroom forecasts.
 - **Decision** — Pause optional preparation and constrain game detail.
 
-The forecast comes from Android. FrameAhead does not train a separate temperature model. Its native controller holds preparation at moderate thermal status or a forecast value of at least 0.85.
+The controller uses Android’s thermal forecast directly. Its native controller holds preparation at moderate thermal status or a forecast value of at least 0.85.
 
-### Why a hit can arrive after reaching cover
+### Prototype scope
 
-Network delay and server hit registration can make a hit appear after you have reached cover on your screen. FrameAhead cannot guarantee that this stops. Its frame scheduling and resource preparation target local rendering and loading work. [Riot Games explains this general multiplayer networking tradeoff](https://www.riotgames.com/en/news/peeking-valorants-netcode). A specific BGMI or Free Fire incident requires evidence from that game and session.
+FrameAhead’s current optimisation runs in its launcher and included game. Internal asset and graphics control in BGMI or Free Fire requires game integration, while the proposed iQOO integration requires platform support and access. Hits appearing after you reach cover can involve network delay and server hit registration, which FrameAhead does not control. [Read Riot Games’ explanation of network timing and hit registration](https://www.riotgames.com/en/news/peeking-valorants-netcode).
 
 ### Where the models run
 
 The online softmax and logistic models live in [`web/engine.js`](web/engine.js), bundled in the Android WebView. HyperLoad’s turn weights and the game’s launch counts can be saved locally. ZeroStutter’s learned frame corrections reset with the runtime. The native [`LauncherEngine.java`](android/app/src/main/java/app/frameahead/demo/LauncherEngine.java) implements launch ranking, moving averages and scheduling rules for the launcher.
 
-These components act on FrameAhead’s own resources and the included game. BGMI and Free Fire launch normally. Their private assets, internal frame timings and graphics settings require game integration.
+The Android launcher and included game share the goal of preparing resources in step with available frame and thermal budgets. See [prototype scope](#prototype-scope) for the integration boundary.
 
 ## Finale roadmap for iQOO Ultra Game Mode
 
@@ -99,7 +99,7 @@ These components act on FrameAhead’s own resources and the included game. BGMI
 3. **Build an approved adapter.** Connect predictions to supported performance controls, with player choice and a way to restore previous settings.
 4. **Measure the outcome.** Compare loading waits, frame consistency, thermal behaviour and overhead across repeated sessions.
 
-Integration is proposed and requires iQOO support and access. No partnership or integration is confirmed. Device access alone does not enable control of another game’s internal asset streamer. See the [integration proposal](docs/iqoo-integration.md).
+This proposed roadmap is the basis for our [iQOO integration proposal](docs/iqoo-integration.md). Platform support and access are covered in [prototype scope](#prototype-scope).
 
 ## Evidence and current scope
 
@@ -121,7 +121,7 @@ Game Mode uses Android launcher metadata, the legacy game flag and a few known p
 | ZeroStutter | Measures this window’s frame durations and defers optional loads after a hitch or sustained pressure | Estimates slow-frame risk and changes detail |
 | ThermalMind | Checks Android thermal status and an optional 30-second forecast, pauses optional work and warns before launch under pressure | Limits detail and speculative texture loading |
 
-The launcher uses its own timing rules. The steering and frame prediction models run inside Gate Rush. An external game launches normally. FrameAhead has no access to its private assets, frame timings or graphics settings.
+The launcher uses its own timing rules, while the steering and frame prediction models run inside Gate Rush. See [prototype scope](#prototype-scope) for commercial-game integration requirements.
 
 ## Play Gate Rush
 
